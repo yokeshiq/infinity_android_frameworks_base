@@ -447,7 +447,8 @@ public final class AssetManager implements AutoCloseable {
                     if (currentPkg == null || (!currentPkg.startsWith("org.lineageos.")
                             && !currentPkg.startsWith("com.android.launcher")
                             && !"com.android.systemui".equals(currentPkg)
-                            && !"com.android.settings".equals(currentPkg))) {
+                            && !"com.android.settings".equals(currentPkg)
+                        && !"com.tencent.tmgp.sgame".equals(currentPkg))) {
                         java.util.ArrayList<String> list = new java.util.ArrayList<>();
                         for (int i = 0; i < mApkAssets.length; i++) {
                             String p = mApkAssets[i].getAssetPath();

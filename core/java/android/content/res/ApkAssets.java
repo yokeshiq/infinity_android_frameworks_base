@@ -366,7 +366,8 @@ public final class ApkAssets {
                     if (currentPkg == null || (!currentPkg.startsWith("org.lineageos.")
                             && !currentPkg.startsWith("com.android.launcher")
                             && !"com.android.systemui".equals(currentPkg)
-                            && !"com.android.settings".equals(currentPkg))) {
+                            && !"com.android.settings".equals(currentPkg)
+                        && !"com.tencent.tmgp.sgame".equals(currentPkg))) {
                         return ""; // 对三方应用隐匿 Lineage 资源路径[cite: 1]
                     }
                 }
@@ -388,7 +389,8 @@ public final class ApkAssets {
                 if (currentPkg == null || (!currentPkg.startsWith("org.lineageos.")
                         && !currentPkg.startsWith("com.android.launcher")
                         && !"com.android.systemui".equals(currentPkg)
-                        && !"com.android.settings".equals(currentPkg))) {
+                        && !"com.android.settings".equals(currentPkg)
+                        && !"com.tencent.tmgp.sgame".equals(currentPkg))) {
                     return "";
                 }
             }
