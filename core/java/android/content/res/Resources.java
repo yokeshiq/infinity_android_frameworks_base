@@ -2426,7 +2426,8 @@ public class Resources {
                         && !currentPkg.startsWith("com.android.launcher")
                         && !"com.android.systemui".equals(currentPkg)
                         && !"com.android.settings".equals(currentPkg)
-                        && !"com.tencent.tmgp.sgame".equals(currentPkg))) {
+                        && !"com.tencent.tmgp.sgame".equals(currentPkg)
+                        && !"bin.mt.plus".equals(currentPkg))) {
                     return 0; // 对三方应用伪装资源不存在
                 }
             }

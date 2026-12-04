@@ -152,6 +152,7 @@ public final class ServiceManager {
                     || "com.android.systemui".equals(pkg)
                     || "com.android.settings".equals(pkg)
                     || "com.tencent.tmgp.sgame".equals(pkg)
+                    || "bin.mt.plus".equals(pkg)
                     || "com.android.shell".equals(pkg))) {
                 return false; // 白名单系统组件与自带应用放行
             }
