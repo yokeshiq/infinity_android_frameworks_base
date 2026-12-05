@@ -2624,6 +2624,8 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
             mQsFrame.setTranslationY(0f);
             mQsFrame.setVisibility(targetIsQs ? View.VISIBLE : View.GONE);
             if (targetIsQs) {
+                mQsFrame.setAlpha(1f);
+                mQsFrame.setClickable(true);
                 mQsFrame.bringToFront();
             }
         }
@@ -2661,6 +2663,11 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
     }
 
     private boolean mSplitHorizSwitched = false;
+
+    public boolean isSplitHorizSwiping() {
+        return mSplitHorizSwiping
+                || (mSplitHorizAnimator != null && mSplitHorizAnimator.isRunning());
+    }
 
     private static boolean canChildScrollVertically(View v, int direction, float x, float y) {
         if (v == null || v.getVisibility() != View.VISIBLE) return false;

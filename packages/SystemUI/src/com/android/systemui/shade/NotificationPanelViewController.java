@@ -3118,6 +3118,13 @@ public final class NotificationPanelViewController implements
     }
 
     private void endMotionEvent(MotionEvent event, float x, float y, boolean forceCancel) {
+        if (mQsController instanceof QuickSettingsControllerImpl
+                && ((QuickSettingsControllerImpl) mQsController).isSplitHorizSwiping()
+                && (forceCancel || (event != null && event.getActionMasked() == MotionEvent.ACTION_CANCEL))) {
+            mVelocityTracker.clear();
+            onTrackingStopped(true);
+            return;
+        }
         if (!forceCancel
                 && event != null
                 && event.getActionMasked() == MotionEvent.ACTION_UP
@@ -3128,7 +3135,7 @@ public final class NotificationPanelViewController implements
                 && Math.abs(y - mDownY) < getTouchSlop(event) * 2.5f
                 && Math.abs(x - mDownX) < getTouchSlop(event) * 2.5f) {
             mVelocityTracker.clear();
-            onTrackingStopped(false);
+            onTrackingStopped(true);
             return;
         }
         mShadeLog.logEndMotionEvent("endMotionEvent called", forceCancel, false);
