@@ -2921,6 +2921,32 @@ class ActivityStarter {
         mRealCallingUid = realCallingUid;
         mSourceRecord = sourceRecord;
         mSourceRootTask = mSourceRecord != null ? mSourceRecord.getRootTask() : null;
+
+        if (mSourceRecord != null
+                && !mSourceRecord.isActivityTypeHome()
+                && !mSourceRecord.isActivityTypeRecents()
+                && !r.isActivityTypeHome()
+                && !r.isActivityTypeRecents()
+                && mSourceRecord.getWindowingMode()
+                        == android.app.WindowConfiguration.WINDOWING_MODE_FULLSCREEN
+                && r.packageName != null
+                && mSourceRecord.packageName != null
+                && !r.packageName.equals(mSourceRecord.packageName)
+                && (options == null || options.getLaunchWindowingMode()
+                        == android.app.WindowConfiguration.WINDOWING_MODE_UNDEFINED)
+                && android.os.SystemProperties.getBoolean(
+                        "persist.sys.rising.cross_app_mini", true)
+                && ("com.tencent.mobileqq".equals(r.packageName)
+                        || "com.tencent.mm".equals(r.packageName)
+                        || "com.tencent.tim".equals(r.packageName)
+                        || "com.eg.android.AlipayGphone".equals(r.packageName))) {
+            if (options == null) {
+                options = ActivityOptions.makeBasic();
+            }
+            options.setLaunchWindowingMode(
+                    android.app.WindowConfiguration.WINDOWING_MODE_MINI_WINDOW_EXT);
+            mOptions = options;
+        }
         mVoiceSession = voiceSession;
         mVoiceInteractor = voiceInteractor;
         mBalVerdict = balVerdict;
