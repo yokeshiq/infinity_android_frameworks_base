@@ -413,6 +413,25 @@ public abstract class AppsFilterBase implements AppsFilterSnapshot {
             Trace.traceBegin(TRACE_TAG_PACKAGE_MANAGER, "shouldFilterApplicationInternal");
         }
         try {
+            // Hide custom ROM packages from third-party apps
+            if (targetPkgSetting != null
+                    && callingSetting instanceof PackageStateInternal
+                    && !((PackageStateInternal) callingSetting).isSystem()) {
+                final String targetPkg = targetPkgSetting.getPackageName();
+                if (targetPkg != null) {
+                    boolean isRomPkg = targetPkg.startsWith("org.lineageos.")
+                            || targetPkg.startsWith("lineageos.")
+                            || targetPkg.startsWith("com.infinity.")
+                            || targetPkg.equals("android.overlay.lineage");
+                    boolean isKeepVisible = targetPkg.equals("org.lineageos.aperture")
+                            || targetPkg.equals("org.lineageos.glimpse")
+                            || targetPkg.equals("org.lineageos.recorder")
+                            || targetPkg.equals("org.lineageos.camelot");
+                    if (isRomPkg && !isKeepVisible) {
+                        return true;
+                    }
+                }
+            }
             final boolean featureEnabled = mFeatureConfig.isGloballyEnabled();
             if (!featureEnabled) {
                 if (DEBUG_LOGGING) {
