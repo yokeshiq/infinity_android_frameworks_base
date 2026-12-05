@@ -2592,9 +2592,9 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
 
     private void commitLegacySplitPanelState(boolean targetIsQs) {
         mLegacySplitShowingQs = targetIsQs;
-        // 切页完成后面板已处于静止展开态，必须复位 ExpandImmediate 与 mTracking，
-        // 否则父容器会把后续磁贴点击误拦截为收起手势，且干扰上滑退出
-        setExpandImmediate(false);
+        setTracking(false);
+        // 与直拉分体面板保持一致：控制面板态开启 ExpandImmediate，通知面板态关闭
+        setExpandImmediate(targetIsQs);
         int maxH = getMaxExpansionHeight();
         if (maxH <= 0 && mQs != null && mQs.getView() != null) {
             maxH = mQs.getView().getHeight();
@@ -2621,14 +2621,14 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
         if (mQsFrame != null) {
             mQsFrame.setClipBounds(null);
             mQsFrame.setTranslationY(0f);
-            mQsFrame.setVisibility(targetIsQs ? View.VISIBLE : View.INVISIBLE);
+            mQsFrame.setVisibility(targetIsQs ? View.VISIBLE : View.GONE);
             if (targetIsQs) {
                 mQsFrame.bringToFront();
             }
         }
         if (mQs != null) {
             if (mQs.getView() != null) {
-                mQs.getView().setVisibility(targetIsQs ? View.VISIBLE : View.INVISIBLE);
+                mQs.getView().setVisibility(targetIsQs ? View.VISIBLE : View.GONE);
                 mQs.getView().setClipBounds(null);
             }
             mVisible = targetIsQs;
@@ -2641,11 +2641,14 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
                 int h = mPanelView != null ? mPanelView.getHeight() : 0;
                 mQs.setFancyClipping(0, 0, w, h, 0, false, true);
                 mQs.setQsExpansion(1f, 1f, 0f, 1f);
+            } else {
+                mQs.setQsExpansion(0f, 1f, 0f, 0f);
             }
         }
         if (nsslView != null) {
             nsslView.setVisibility(targetIsQs ? View.GONE : View.VISIBLE);
             if (!targetIsQs) {
+                nsslView.bringToFront();
                 mNotificationStackScrollLayoutController.refreshFooter();
                 nsslView.requestLayout();
                 nsslView.post(() -> hideNativeFooterView(nsslView, true));
@@ -2886,6 +2889,7 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
                         ? mTouchSlop * mSlopMultiplier
                         : mTouchSlop;
                 if ((h > touchSlop || (h < -touchSlop && getExpanded()))
+                        && !(isQsSplitShadeEnabledLegacy() && mBarState == StatusBarState.SHADE && h < -touchSlop)
                         && Math.abs(h) > Math.abs(x - mInitialTouchX)
                         && shouldQuickSettingsIntercept(
                         mInitialTouchX, mInitialTouchY, h, event)) {
