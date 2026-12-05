@@ -183,13 +183,14 @@ class MiniWindowEdgeBarHelper {
         mTaskWindowSurfaceInfo.setWindowSurfaceScale(scale);
         mTaskWindowSurfaceInfo.setWindowSurfaceScaleFactor(scaleFactor);
 
-        SurfaceControl.Transaction t = mTask.getSyncTransaction();
         SurfaceControl leash = mTask.mSurfaceControl;
         if (leash != null && leash.isValid()) {
             float realScale = mTaskWindowSurfaceInfo.getWindowSurfaceRealScale();
-            t.setPosition(leash, pos.x, pos.y)
-             .setScale(leash, realScale, realScale)
-             .apply();
+            try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) {
+                t.setPosition(leash, pos.x, pos.y)
+                 .setScale(leash, realScale, realScale)
+                 .apply();
+            }
         }
 
         final int displayRotation = mTask.mDisplayContent != null ? mTask.mDisplayContent.getRotation() : Surface.ROTATION_0;
