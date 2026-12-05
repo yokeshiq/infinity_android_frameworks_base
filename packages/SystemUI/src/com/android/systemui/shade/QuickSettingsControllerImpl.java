@@ -2592,6 +2592,7 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
 
     private void commitLegacySplitPanelState(boolean targetIsQs) {
         mLegacySplitShowingQs = targetIsQs;
+        mSplitHorizSwitched = true;
         setTracking(false);
         // 与直拉分体面板保持一致：控制面板态开启 ExpandImmediate，通知面板态关闭
         setExpandImmediate(targetIsQs);
@@ -2659,6 +2660,46 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
         updateSplitNotifOverlays();
     }
 
+    private boolean mSplitHorizSwitched = false;
+
+    private static boolean canChildScrollVertically(View v, int direction, float x, float y) {
+        if (v == null || v.getVisibility() != View.VISIBLE) return false;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup vg = (android.view.ViewGroup) v;
+            int sx = vg.getScrollX();
+            int sy = vg.getScrollY();
+            for (int i = vg.getChildCount() - 1; i >= 0; i--) {
+                View child = vg.getChildAt(i);
+                if (child.getVisibility() != View.VISIBLE) continue;
+                float cx = x + sx - child.getLeft();
+                float cy = y + sy - child.getTop();
+                if (cx >= 0 && cx < child.getWidth() && cy >= 0 && cy < child.getHeight()) {
+                    if (canChildScrollVertically(child, direction, cx, cy)) return true;
+                }
+            }
+        }
+        return v.canScrollVertically(direction);
+    }
+
+    private static boolean canChildScrollHorizontally(View v, int direction, float x, float y) {
+        if (v == null || v.getVisibility() != View.VISIBLE) return false;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup vg = (android.view.ViewGroup) v;
+            int sx = vg.getScrollX();
+            int sy = vg.getScrollY();
+            for (int i = vg.getChildCount() - 1; i >= 0; i--) {
+                View child = vg.getChildAt(i);
+                if (child.getVisibility() != View.VISIBLE) continue;
+                float cx = x + sx - child.getLeft();
+                float cy = y + sy - child.getTop();
+                if (cx >= 0 && cx < child.getWidth() && cy >= 0 && cy < child.getHeight()) {
+                    if (canChildScrollHorizontally(child, direction, cx, cy)) return true;
+                }
+            }
+        }
+        return v.canScrollHorizontally(direction);
+    }
+
     public boolean handleTopLevelSplitHorizontalSwipe(MotionEvent ev) {
         if (!isQsSplitShadeEnabledLegacy() || mBarState != StatusBarState.SHADE) {
             mSplitHorizSwiping = false;
@@ -2715,11 +2756,26 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
             }
             float slop = mTouchSlop > 0 ? mTouchSlop : 24f;
             if (Math.abs(dy) > slop * 1.2f && Math.abs(dy) >= Math.abs(dx)) {
+                if (mSplitHorizSwitched && dy < -slop * 2.0f && Math.abs(dy) > Math.abs(dx) * 1.35f) {
+                    final View activeView = currentlyQs
+                            ? mQsFrame : mNotificationStackScrollLayoutController.getView();
+                    if (!canChildScrollVertically(activeView, 1, mSplitHorizDownX, mSplitHorizDownY)) {
+                        mSplitHorizSwitched = false;
+                        mSplitHorizBlockedByPager = true;
+                        mPanelViewControllerLazy.get().collapse(false, 1.0f);
+                        return true;
+                    }
+                }
                 mSplitHorizBlockedByPager = true;
                 return false;
             }
             if (Math.abs(dx) > slop * 1.5f && Math.abs(dx) > Math.abs(dy) * 1.45f) {
                 if (!validDir) {
+                    mSplitHorizBlockedByPager = true;
+                    return false;
+                }
+                if (currentlyQs && mQsFrame != null
+                        && canChildScrollHorizontally(mQsFrame, dx > 0 ? -1 : 1, mSplitHorizDownX, mSplitHorizDownY)) {
                     mSplitHorizBlockedByPager = true;
                     return false;
                 }

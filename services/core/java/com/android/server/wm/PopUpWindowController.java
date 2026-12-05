@@ -1075,7 +1075,10 @@ public class PopUpWindowController {
             return;
         }
 
-        if (currentTopMiniPackage.equals(callerPackage)) {
+        if (!android.text.TextUtils.isEmpty(currentTopMiniPackage)
+                && currentTopMiniPackage.equals(callerPackage)
+                && !currentTopFullscreenPackage.equals(callerPackage)
+                && isMiniWindowFocused()) {
             if (DEBUG_POP_UP) {
                 Slog.d(TAG, "computeBeforeExecuteRequest, configure: starting outside activity from mini-window");
             }

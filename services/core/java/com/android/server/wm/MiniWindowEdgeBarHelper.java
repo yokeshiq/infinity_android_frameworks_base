@@ -329,8 +329,12 @@ class MiniWindowEdgeBarHelper {
         }
         if (mTask != null) {
             mTaskWindowSurfaceInfo = mTask.mWindowContainerExt.getTaskWindowSurfaceInfo();
+            if (mView != null && mView.getVisibility() == View.VISIBLE) {
+                mListening = true;
+            }
         } else {
             mTaskWindowSurfaceInfo = null;
+            mListening = false;
         }
         mScrolling = false;
         mStartY = 0f;
