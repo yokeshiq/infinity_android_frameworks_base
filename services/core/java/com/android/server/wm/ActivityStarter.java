@@ -2943,6 +2943,7 @@ class ActivityStarter {
             if (options == null) {
                 options = ActivityOptions.makeBasic();
             }
+            mIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             options.setLaunchWindowingMode(
                     android.app.WindowConfiguration.WINDOWING_MODE_MINI_WINDOW_EXT);
             mOptions = options;
