@@ -2663,6 +2663,9 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
                 nsslView.post(() -> hideNativeFooterView(nsslView, true));
             }
         }
+        if (mPanelViewControllerLazy != null) {
+            mPanelViewControllerLazy.get().syncExpandedHeightForLegacySplit();
+        }
         updateQsState();
         updateExpansion();
         updateSplitNotifOverlays();

@@ -3130,10 +3130,9 @@ public final class NotificationPanelViewController implements
                 && event.getActionMasked() == MotionEvent.ACTION_UP
                 && mQsController.getSplitShadeEnabledLegacy()
                 && mBarState == StatusBarState.SHADE
-                && mQsController.isExpandImmediate()
+                && (mQsController.isExpandImmediate() || mQsController.getExpanded())
                 && isFullyExpanded()
-                && Math.abs(y - mDownY) < getTouchSlop(event) * 2.5f
-                && Math.abs(x - mDownX) < getTouchSlop(event) * 2.5f) {
+                && (mInitialExpandY - y) < getTouchSlop(event) * 3.0f) {
             mVelocityTracker.clear();
             onTrackingStopped(true);
             return;
@@ -3517,11 +3516,24 @@ public final class NotificationPanelViewController implements
                 && !mIsSpringBackAnimation;
     }
 
+    void syncExpandedHeightForLegacySplit() {
+        if (isTracking()) {
+            mVelocityTracker.clear();
+            onTrackingStopped(true);
+        }
+        mTouchSlopExceeded = false;
+        mMotionAborted = false;
+        if (mExpandedHeight > 0f && !isClosing()) {
+            setExpandedHeightInternal(getMaxPanelHeight());
+            updateExpansionAndVisibility();
+        }
+    }
+
     /** Called when the user performs a click anywhere in the empty area of the panel. */
     private void onEmptySpaceClick(float x, float y) {
         if (mQsController.getSplitShadeEnabledLegacy()
                 && mBarState == StatusBarState.SHADE
-                && mQsController.isExpandImmediate()) {
+                && (mQsController.isExpandImmediate() || mQsController.getExpanded())) {
             return;
         }
         onMiddleClicked(x, y);
@@ -4258,9 +4270,10 @@ public final class NotificationPanelViewController implements
                 case MotionEvent.ACTION_MOVE:
                     boolean isLegacySplitShadeQs = mQsController.getSplitShadeEnabledLegacy()
                             && mBarState == StatusBarState.SHADE
-                            && mQsController.isExpandImmediate()
+                            && (mQsController.isExpandImmediate() || mQsController.getExpanded())
                             && isFullyExpanded();
-                    if (isLegacySplitShadeQs && mView != null && mDownY < mView.getHeight() / 2f) {
+                    if (isLegacySplitShadeQs && mView != null
+                            && mInitialExpandY < mView.getHeight() * 0.75f) {
                         break;
                     }
 
@@ -4570,9 +4583,10 @@ public final class NotificationPanelViewController implements
                 case MotionEvent.ACTION_MOVE:
                     boolean isLegacySplitShadeQs = mQsController.getSplitShadeEnabledLegacy()
                             && mBarState == StatusBarState.SHADE
-                            && mQsController.isExpandImmediate()
+                            && (mQsController.isExpandImmediate() || mQsController.getExpanded())
                             && isFullyExpanded();
-                    if (isLegacySplitShadeQs && mView != null && mDownY < mView.getHeight() / 2f) {
+                    if (isLegacySplitShadeQs && mView != null
+                            && mInitialExpandY < mView.getHeight() * 0.75f) {
                         break;
                     }
 
@@ -4638,7 +4652,7 @@ public final class NotificationPanelViewController implements
                             && mBarState == StatusBarState.SHADE
                             && (mQsController.isExpandImmediate() || mQsController.getExpanded())
                             && isFullyExpanded()
-                            && (mDownY - y) < getTouchSlop(event) * 3.0f;
+                            && (mInitialExpandY - y) < getTouchSlop(event) * 3.0f;
                     if (isLegacySplitQsTap) {
                         mVelocityTracker.clear();
                         onTrackingStopped(true);
