@@ -4638,8 +4638,7 @@ public final class NotificationPanelViewController implements
                             && mBarState == StatusBarState.SHADE
                             && (mQsController.isExpandImmediate() || mQsController.getExpanded())
                             && isFullyExpanded()
-                            && Math.abs(y - mInitialExpandY) < getTouchSlop(event) * 2.0f
-                            && Math.abs(x - mInitialExpandX) < getTouchSlop(event) * 2.0f;
+                            && (mDownY - y) < getTouchSlop(event) * 3.0f;
                     if (isLegacySplitQsTap) {
                         mVelocityTracker.clear();
                         onTrackingStopped(true);

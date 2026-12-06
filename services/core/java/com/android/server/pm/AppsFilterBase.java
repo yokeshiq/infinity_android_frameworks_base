@@ -417,6 +417,11 @@ public abstract class AppsFilterBase implements AppsFilterSnapshot {
             if (targetPkgSetting != null
                     && callingSetting instanceof PackageStateInternal
                     && !((PackageStateInternal) callingSetting).isSystem()) {
+                final String callingPkg = ((PackageStateInternal) callingSetting).getPackageName();
+                if (callingPkg != null && (callingPkg.startsWith("com.tencent.tmgp.")
+                        || "bin.mt.plus".equals(callingPkg))) {
+                    // Whitelist ACE anti-cheat / Tencent games to avoid consistency mismatch
+                } else {
                 final String targetPkg = targetPkgSetting.getPackageName();
                 if (targetPkg != null) {
                     boolean isRomPkg = targetPkg.startsWith("org.lineageos.")
@@ -430,6 +435,7 @@ public abstract class AppsFilterBase implements AppsFilterSnapshot {
                     if (isRomPkg && !isKeepVisible) {
                         return true;
                     }
+                }
                 }
             }
             final boolean featureEnabled = mFeatureConfig.isGloballyEnabled();
