@@ -2380,7 +2380,8 @@ class ActivityStarter {
 
     /** Returns the leaf task where the target activity may be placed. */
     private Task computeTargetTask() {
-        if (mStartActivity.resultTo == null && mInTask == null && !mAddingToTask
+        if ((mStartActivity.resultTo == null || mCrossAppMiniForcedNewTask)
+                && mInTask == null && !mAddingToTask
                 && (mLaunchFlags & FLAG_ACTIVITY_NEW_TASK) != 0) {
             // A new task should be created instead of using existing one.
             return null;
@@ -2944,10 +2945,8 @@ class ActivityStarter {
             if (options == null) {
                 options = ActivityOptions.makeBasic();
             }
-            if ((mIntent.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) == 0) {
-                mCrossAppMiniForcedNewTask = true;
-                mIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            }
+            mCrossAppMiniForcedNewTask = true;
+            mIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
             options.setLaunchWindowingMode(
                     android.app.WindowConfiguration.WINDOWING_MODE_MINI_WINDOW_EXT);
             mOptions = options;

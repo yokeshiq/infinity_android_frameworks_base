@@ -1079,6 +1079,14 @@ public class PopUpWindowController {
                 && currentTopMiniPackage.equals(callerPackage)
                 && !currentTopFullscreenPackage.equals(callerPackage)
                 && isMiniWindowFocused()) {
+            if (!android.text.TextUtils.isEmpty(targetPackage)
+                    && targetPackage.equals(currentTopFullscreenPackage)) {
+                final Task miniTask = DimmerWindow.getInstance().getTask();
+                if (miniTask != null) {
+                    moveActivityTaskToBack(miniTask, MOVE_TO_BACK_NON_USER);
+                }
+                return;
+            }
             if (DEBUG_POP_UP) {
                 Slog.d(TAG, "computeBeforeExecuteRequest, configure: starting outside activity from mini-window");
             }
