@@ -2936,17 +2936,31 @@ class ActivityStarter {
                         == android.app.WindowConfiguration.WINDOWING_MODE_UNDEFINED)
                 && android.os.SystemProperties.getBoolean(
                         "persist.sys.rising.cross_app_mini", true)
+                && r.resultTo == null
+                && (mRequest == null || mRequest.resultTo == null)
                 && ("com.tencent.mobileqq".equals(r.packageName)
                         || "com.tencent.mm".equals(r.packageName)
                         || "com.tencent.tim".equals(r.packageName)
                         || "com.eg.android.AlipayGphone".equals(r.packageName))) {
-            if (options == null) {
-                options = ActivityOptions.makeBasic();
+            final String targetCls = r.mActivityComponent != null
+                    ? r.mActivityComponent.getClassName().toLowerCase(java.util.Locale.ROOT) : "";
+            final boolean isCrossAppAuthOrPayTarget = targetCls.contains("agentactivity")
+                    || targetCls.contains("auth")
+                    || targetCls.contains("login")
+                    || targetCls.contains("wxentry")
+                    || targetCls.contains("wxpay")
+                    || targetCls.contains("openapi")
+                    || targetCls.contains("opensdk")
+                    || targetCls.contains("pay");
+            if (!isCrossAppAuthOrPayTarget) {
+                if (options == null) {
+                    options = ActivityOptions.makeBasic();
+                }
+                mIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                options.setLaunchWindowingMode(
+                        android.app.WindowConfiguration.WINDOWING_MODE_MINI_WINDOW_EXT);
+                mOptions = options;
             }
-            mIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            options.setLaunchWindowingMode(
-                    android.app.WindowConfiguration.WINDOWING_MODE_MINI_WINDOW_EXT);
-            mOptions = options;
         }
         mVoiceSession = voiceSession;
         mVoiceInteractor = voiceInteractor;

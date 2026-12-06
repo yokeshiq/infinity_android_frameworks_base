@@ -360,8 +360,11 @@ class TaskWindowSurfaceInfo {
             mTask.resetSurfaceControlTransforms();
             mWasInPopUp = false;
 
-            // 同步销毁 DimmerWindow 遮罩
-            DimmerWindow.getInstance().setTask(null);
+            // 仅当 DimmerWindow 当前绑定的正是本 Task 时才销毁，避免分享中转页退出时误隐藏小窗小白条
+            final Task dimmerTask = DimmerWindow.getInstance().getTask();
+            if (dimmerTask == mTask || (rootTask != null && dimmerTask == rootTask)) {
+                DimmerWindow.getInstance().setTask(null);
+            }
         }
         if (isMiniWindow) {
             resetDraggingState();

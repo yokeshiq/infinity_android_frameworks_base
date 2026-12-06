@@ -2597,11 +2597,17 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
         // 与直拉分体面板保持一致：控制面板态开启 ExpandImmediate，通知面板态关闭
         setExpandImmediate(targetIsQs);
         int maxH = getMaxExpansionHeight();
+        if (maxH <= 0 && mQs != null) {
+            maxH = mQs.getDesiredHeight();
+        }
         if (maxH <= 0 && mQs != null && mQs.getView() != null) {
             maxH = mQs.getView().getHeight();
         }
         if (maxH <= 0 && mPanelView != null) {
             maxH = mPanelView.getHeight();
+        }
+        if (maxH > 0) {
+            mMaxExpansionHeight = Math.max(mMaxExpansionHeight, maxH);
         }
         int targetHeight = targetIsQs ? maxH : getMinExpansionHeight();
         setExpanded(targetIsQs);
@@ -2636,13 +2642,13 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
             }
             mVisible = targetIsQs;
             ScrimUtils.get().setQsVisible(targetIsQs);
+            mQs.setPanelExpanded(true);
             mQs.setQsVisible(targetIsQs);
             mQs.setExpanded(targetIsQs);
             setListening(targetIsQs);
             if (targetIsQs) {
-                int w = mPanelView != null ? mPanelView.getWidth() : 0;
                 int h = mPanelView != null ? mPanelView.getHeight() : 0;
-                mQs.setFancyClipping(0, 0, w, h, 0, false, true);
+                mQs.setFancyClipping(0, 0, 0, h, 0, false, true);
                 mQs.setQsExpansion(1f, 1f, 0f, 1f);
             } else {
                 mQs.setQsExpansion(0f, 1f, 0f, 0f);

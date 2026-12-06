@@ -220,12 +220,12 @@ class DimmerWindow {
             }
             return;
         }
-        if (mIsWindowAdded && mLastDimmerTask != null && task != null) {
-            removeDimmerWin();
-        }
         mLastDimmerTask = task;
         mEdgeBarHelper.setTask(mLastDimmerTask);
         updateWindowState(task != null);
+        if (task != null) {
+            mEdgeBarHelper.onResizeChanged();
+        }
     }
 
     private void removeDimmerWin() {
@@ -373,6 +373,9 @@ class DimmerWindow {
             }
             mDimView.setVisibility(show ? View.VISIBLE : View.GONE);
             mShowing = show;
+            if (show) {
+                mEdgeBarHelper.onResizeChanged();
+            }
             if (DEBUG_POP_UP) {
                 Slog.d(TAG, "updateDimmerWin: show=" + show);
             }

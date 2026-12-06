@@ -4636,10 +4636,10 @@ public final class NotificationPanelViewController implements
                     boolean isLegacySplitQsTap = event.getActionMasked() == MotionEvent.ACTION_UP
                             && mQsController.getSplitShadeEnabledLegacy()
                             && mBarState == StatusBarState.SHADE
-                            && mQsController.isExpandImmediate()
+                            && (mQsController.isExpandImmediate() || mQsController.getExpanded())
                             && isFullyExpanded()
-                            && Math.abs(y - mDownY) < getTouchSlop(event) * 1.5f
-                            && Math.abs(x - mDownX) < getTouchSlop(event) * 1.5f;
+                            && Math.abs(y - mInitialExpandY) < getTouchSlop(event) * 2.0f
+                            && Math.abs(x - mInitialExpandX) < getTouchSlop(event) * 2.0f;
                     if (isLegacySplitQsTap) {
                         mVelocityTracker.clear();
                         onTrackingStopped(true);
