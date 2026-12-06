@@ -2921,6 +2921,7 @@ class ActivityStarter {
         mRealCallingUid = realCallingUid;
         mSourceRecord = sourceRecord;
         mSourceRootTask = mSourceRecord != null ? mSourceRecord.getRootTask() : null;
+        mCrossAppMiniForcedNewTask = false;
 
         if (mSourceRecord != null
                 && !mSourceRecord.isActivityTypeHome()
@@ -2943,8 +2944,8 @@ class ActivityStarter {
             if (options == null) {
                 options = ActivityOptions.makeBasic();
             }
-            // 仅非 startActivityForResult 时加 NEW_TASK，避免破坏 QQ/微信登录回调
-            if (r.resultTo == null && (mRequest == null || mRequest.resultTo == null)) {
+            if ((mIntent.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) == 0) {
+                mCrossAppMiniForcedNewTask = true;
                 mIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             }
             options.setLaunchWindowingMode(
@@ -3116,8 +3117,11 @@ class ActivityStarter {
         }
     }
 
+    private boolean mCrossAppMiniForcedNewTask;
+
     private void sendNewTaskResultRequestIfNeeded() {
-        if (mStartActivity.resultTo != null && (mLaunchFlags & FLAG_ACTIVITY_NEW_TASK) != 0) {
+        if (mStartActivity.resultTo != null && (mLaunchFlags & FLAG_ACTIVITY_NEW_TASK) != 0
+                && !mCrossAppMiniForcedNewTask) {
             // For whatever reason this activity is being launched into a new task...
             // yet the caller has requested a result back.  Well, that is pretty messed up,
             // so instead immediately send back a cancel and let the new task continue launched
