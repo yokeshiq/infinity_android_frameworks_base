@@ -500,8 +500,11 @@ public class PopUpWindowController {
                             TopActivityRecorder.getInstance().clearPinnedWindow();
                         }
 
-                        // 4. 彻底解绑并销毁 DimmerWindow（无论 Mini 还是 Pin）
-                        DimmerWindow.getInstance().setTask(null);
+                        // 4. 仅当 DimmerWindow 当前绑定的正是本 Task 时才解绑销毁，避免分享中转页退出时误清目标应用小窗的小白条
+                        final Task dimmerTask = DimmerWindow.getInstance().getTask();
+                        if (dimmerTask == null || dimmerTask == task || dimmerTask == rootTask) {
+                            DimmerWindow.getInstance().setTask(null);
+                        }
 
                         if (!skipAnim) {
                             rootTask.mWindowContainerExt.scheduleTransition();
