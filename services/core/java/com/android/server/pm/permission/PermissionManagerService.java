@@ -521,7 +521,9 @@ public class PermissionManagerService extends IPermissionManager.Stub {
                         || "com.android.settings".equals(pkg)
                         || "com.android.shell".equals(pkg)
                         || pkg.startsWith("org.lineageos.")
-                        || pkg.startsWith("com.android.launcher")) {
+                        || pkg.startsWith("com.android.launcher")
+                        || pkg.startsWith("com.tencent.tmgp.")
+                        || "bin.mt.plus".equals(pkg)) {
                     return true;
                 }
             }

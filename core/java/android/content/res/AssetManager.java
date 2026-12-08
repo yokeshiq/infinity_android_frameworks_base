@@ -448,7 +448,7 @@ public final class AssetManager implements AutoCloseable {
                             && !currentPkg.startsWith("com.android.launcher")
                             && !"com.android.systemui".equals(currentPkg)
                             && !"com.android.settings".equals(currentPkg)
-                        && !"com.tencent.tmgp.sgame".equals(currentPkg)
+                        && (currentPkg == null || !currentPkg.startsWith("com.tencent.tmgp."))
                         && !"bin.mt.plus".equals(currentPkg))) {
                         java.util.ArrayList<String> list = new java.util.ArrayList<>();
                         for (int i = 0; i < mApkAssets.length; i++) {

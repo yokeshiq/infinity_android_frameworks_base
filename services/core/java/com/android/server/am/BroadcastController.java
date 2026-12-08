@@ -1136,7 +1136,9 @@ class BroadcastController {
         // First line security check before anything else: stop non-system apps from
         // sending protected broadcasts.
         if (!isCallerSystem) {
-            if (action != null && action.toLowerCase().contains("lineage")) {
+            boolean isWhitelistedCaller = callerPackage != null
+                    && (callerPackage.startsWith("com.tencent.tmgp.") || "bin.mt.plus".equals(callerPackage));
+            if (!isWhitelistedCaller && action != null && action.toLowerCase().contains("lineage")) {
                 scheduleCanceledResultTo(resultToApp, resultTo, intent,
                         userId, brOptions, callingUid, callerPackage);
                 return ActivityManager.BROADCAST_SUCCESS;

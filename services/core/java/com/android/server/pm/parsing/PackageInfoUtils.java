@@ -461,10 +461,33 @@ public class PackageInfoUtils {
             ai.resourceDirs = overlayPaths.getResourceDirs().toArray(new String[0]);
             ai.overlayPaths = overlayPaths.getOverlayPaths().toArray(new String[0]);
         }
-        if ((ai.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && android.os.Binder.getCallingUid() >= android.os.Process.FIRST_APPLICATION_UID) {
-            ai.resourceDirs = filterLineagePaths(ai.resourceDirs);
-            ai.overlayPaths = filterLineagePaths(ai.overlayPaths);
-            ai.sharedLibraryFiles = filterLineagePaths(ai.sharedLibraryFiles);
+        final int callingUid = android.os.Binder.getCallingUid();
+        if ((ai.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && callingUid >= android.os.Process.FIRST_APPLICATION_UID) {
+            boolean isWhitelisted = "bin.mt.plus".equals(ai.packageName)
+                    || (ai.packageName != null && ai.packageName.startsWith("com.tencent.tmgp."));
+            if (!isWhitelisted) {
+                try {
+                    android.content.pm.IPackageManager pm = android.app.AppGlobals.getPackageManager();
+                    if (pm != null) {
+                        String[] callingPkgs = pm.getPackagesForUid(callingUid);
+                        if (callingPkgs != null) {
+                            for (String pkg : callingPkgs) {
+                                if ("bin.mt.plus".equals(pkg)
+                                        || (pkg != null && pkg.startsWith("com.tencent.tmgp."))) {
+                                    isWhitelisted = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                } catch (android.os.RemoteException ignored) {
+                }
+            }
+            if (!isWhitelisted) {
+                ai.resourceDirs = filterLineagePaths(ai.resourceDirs);
+                ai.overlayPaths = filterLineagePaths(ai.overlayPaths);
+                ai.sharedLibraryFiles = filterLineagePaths(ai.sharedLibraryFiles);
+            }
         }
         ai.isArchived = PackageArchiver.isArchived(state);
         if (ai.isArchived) {

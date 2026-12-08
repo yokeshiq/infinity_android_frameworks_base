@@ -355,7 +355,9 @@ final class ResolveIntentHelper {
                                 || "com.android.launcher3".equals(pkg)
                                 || "com.android.settings".equals(pkg)
                                 || "com.android.shell".equals(pkg)
-                                || pkg.startsWith("org.lineageos.")) {
+                                || pkg.startsWith("org.lineageos.")
+                                || pkg.startsWith("com.tencent.tmgp.")
+                                || "bin.mt.plus".equals(pkg)) {
                             isWhitelisted = true;
                             break;
                         }

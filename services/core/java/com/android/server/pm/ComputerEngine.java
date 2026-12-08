@@ -1908,7 +1908,9 @@ public class ComputerEngine implements Computer {
                         || "com.infinity.suite".equals(pkg)
                         || "com.android.shell".equals(pkg)
                         || pkg.startsWith("org.lineageos.")
-                        || pkg.startsWith("com.android.launcher")) {
+                        || pkg.startsWith("com.android.launcher")
+                        || pkg.startsWith("com.tencent.tmgp.")
+                        || "bin.mt.plus".equals(pkg)) {
                     return true;
                 }
             }

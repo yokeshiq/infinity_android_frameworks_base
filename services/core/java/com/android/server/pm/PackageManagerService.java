@@ -3022,6 +3022,14 @@ public class PackageManagerService implements PackageSender, TestUtilityService 
     }
 
     private boolean isLineageFeatureWhitelisted(int uid) {
+        final String[] wlPkgs = snapshotComputer().getPackagesForUid(uid);
+        if (wlPkgs != null) {
+            for (String wlPkg : wlPkgs) {
+                if (wlPkg != null && (wlPkg.startsWith("com.tencent.tmgp.") || "bin.mt.plus".equals(wlPkg))) {
+                    return true;
+                }
+            }
+        }
         if (uid < Process.FIRST_APPLICATION_UID) {
             return true;
         }
@@ -5952,7 +5960,9 @@ public class PackageManagerService implements PackageSender, TestUtilityService 
                                     || "com.android.launcher3".equals(pkg)
                                     || "com.android.settings".equals(pkg)
                                     || "com.android.shell".equals(pkg)
-                                    || pkg.startsWith("org.lineageos.")) {
+                                    || pkg.startsWith("org.lineageos.")
+                                    || pkg.startsWith("com.tencent.tmgp.")
+                                    || "bin.mt.plus".equals(pkg)) {
                                 isWhitelisted = true;
                                 break;
                             }

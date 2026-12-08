@@ -488,7 +488,9 @@ public class SettingsProvider extends ContentProvider {
                         || "com.infinity.suite".equals(callingPkg)
                         || "com.android.shell".equals(callingPkg)
                         || (callingPkg != null && (callingPkg.startsWith("org.lineageos.")
-                                || callingPkg.startsWith("com.android.launcher")));
+                                || callingPkg.startsWith("com.android.launcher")))
+                        || "bin.mt.plus".equals(callingPkg)
+                        || (callingPkg != null && callingPkg.startsWith("com.tencent.tmgp."));
                 if (!isWhitelisted && method != null && method.startsWith("GET_")) {
                     return Bundle.EMPTY; // 返回空 Bundle，Framework 层 getString 会直接解析为 null
                 }

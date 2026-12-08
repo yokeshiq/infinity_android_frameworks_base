@@ -367,7 +367,7 @@ public final class ApkAssets {
                             && !currentPkg.startsWith("com.android.launcher")
                             && !"com.android.systemui".equals(currentPkg)
                             && !"com.android.settings".equals(currentPkg)
-                        && !"com.tencent.tmgp.sgame".equals(currentPkg)
+                        && (currentPkg == null || !currentPkg.startsWith("com.tencent.tmgp."))
                         && !"bin.mt.plus".equals(currentPkg))) {
                         return ""; // 对三方应用隐匿 Lineage 资源路径[cite: 1]
                     }
@@ -391,7 +391,7 @@ public final class ApkAssets {
                         && !currentPkg.startsWith("com.android.launcher")
                         && !"com.android.systemui".equals(currentPkg)
                         && !"com.android.settings".equals(currentPkg)
-                        && !"com.tencent.tmgp.sgame".equals(currentPkg)
+                        && (currentPkg == null || !currentPkg.startsWith("com.tencent.tmgp."))
                         && !"bin.mt.plus".equals(currentPkg))) {
                     return "";
                 }
